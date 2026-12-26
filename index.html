@@ -177,6 +177,7 @@ nav button[aria-current=page] svg{background:#ff9a33;box-shadow:0 0 0 5px #ff9a3
 .placa,.jogos button,.btn{font-family:Texto,sans-serif}
 #pl>section>h2{font-size:23px}.pers button+button{border-top:2px solid #e7bf86}
 @media(max-width:380px){.hero h1{font-size:34px;-webkit-text-stroke-width:7px}.pct{font-size:28px}.jogos button,.abas button{font-size:13px;padding:4px}}
+.rot small{display:block;color:#fff;font-weight:800;font-size:13.5px;line-height:1.2;margin-top:3px;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill}
 </style></head><body><div id="app"></div><nav aria-label="Principal"><div id="nav"></div></nav><dialog id="dlg" aria-labelledby="dt"><div class="sheet" id="sheet"></div></dialog><div id="toast" role="status" hidden></div><script>// Dados das fases. Requisitos: cor = gema colorida do mesmo jogo; rN = N relíquias;
 // k:fase = segredo/chave daquela fase; todas = todas as coloridas do jogo.
 const CORES={green:['Verde','#3ecf6a'],orange:['Laranja','#ff9a3d'],blue:['Azul','#4aa8ff'],yellow:['Amarela','#ffd84a'],red:['Vermelha','#ff5a5f'],purple:['Roxa','#b57bff']};
@@ -238,8 +239,8 @@ JOGOS.push({id:'c1',n:1,nome:'Crash 1',sub:'N. Sane Trilogy',cena:'ilha',areas:[
   fase('temple','Temple Ruins',67,['2:11','1:32.61','1:25.34'],'escuro',{x:['Sem requisito de gema.']}),
   fase('road','Road to Nowhere',42,['1:24','1:03.26','0:57.85'],'ponte',{need:['red'],x:['Tem trecho da gema vermelha, de Slippery Climb.']}),
   fase('dash','Boulder Dash',35,['1:45','1:24.61','1:18.08'],'bola',{need:['purple'],x:['É a única que usa a roxa. Vai ser das últimas do jogo.']}),
-  fase('wholehog','Whole Hog',24,['0:48','0:30.44','0:26.87'],'porco',{sec:1,open:['k:sunset'],x:['Fase secreta. A chave está em Sunset Vista.']}),
-  fase('sunset','Sunset Vista',90,['5:30','4:10.04','3:41.85'],'ruinas',{ex:[{id:'k',l:'Chave (bônus do Cortex)',ic:'chave'}],x:['Junte as 3 fichas do Cortex para entrar no bônus que dá a chave.','É a maior meta de tempo da ilha: 5:30 só para a safira.']}),
+  fase('wholehog','Whole Hog',24,['0:48','0:30.44','0:26.87'],'porco',{sec:1,open:['k:sunset'],x:['Fase secreta. Ela aparece no mapa antes, mas a chave só vem na fase seguinte, Sunset Vista.']}),
+  fase('sunset','Sunset Vista',90,['5:30','4:10.04','3:41.85'],'ruinas',{ex:[{id:'k',l:'Chave (bônus do Cortex)',ic:'chave'}],x:['Antes de sair, confira se você tem as 3 fichas do Cortex. Todas ficam na parte de cima da fase.','É a maior meta de tempo da ilha: 5:30 só para a safira.']}),
   chefe('koala','Koala Kong')]},
  {nome:'Cortex Island',tag:'Ilha 3',f:[
   fase('heavy','Heavy Machinery',86,['2:20','1:57.82','1:36.29'],'fabrica',{x:['Sem requisito de gema.']}),
@@ -505,8 +506,8 @@ c4:{
 };
 // Como fazer cada chave ou passagem (id da fase)
 const COMOK={
- 'c1.sunset':['Pegue as 3 fichas com o rosto do Cortex em Sunset Vista.','Você entra num bônus. Vá até o fim dele: a chave está lá.','Errou? O bônus não gasta vida, tente de novo.'],
- 'c1.jaws':['Pegue as 3 fichas com o rosto do Cortex em Jaws of Darkness.','Chegue ao fim do bônus para ficar com a chave.'],
+ 'c1.sunset':['A fase tem 6 fichas: 3 da Tawna e 3 do Cortex. Só as do Cortex levam à chave. As da Tawna abrem outro bônus.','Junte as 3 do Cortex. Marque cada uma aqui na ficha da fase para saber qual falta.','Perto da terceira há um portal com o rosto do Cortex. Entre nele: ele só funciona com as 3.','Vá até o fim do bônus e pegue a chave. Caiu? Entre de novo, não gasta vida.','Termine a fase, por garantia, e marque a chave aqui.'],
+ 'c1.jaws':['A fase também tem fichas da Tawna. Para a chave, só valem as 3 do Cortex.','Junte as 3 e marque cada uma aqui na ficha da fase.','O portal do Cortex fica junto da terceira, no caminho escondido.','Vá até o fim do bônus e pegue a chave. Caiu? Entre de novo.','Termine a fase, por garantia, e marque a chave aqui.'],
  'c2.aircrash':['Na primeira prancha de Air Crash, não suba.','Quique nas caixas que boiam até a plataforma da direita.'],
  'c2.beardown':['Termine a corrida de urso em Bear Down e fique a pé.','Em vez de sair, atravesse as plataformas que flutuam na água.'],
  'c2.unbear':['Em Un-Bearable, depois que o urso te derruba, vá até o vão ali perto.','Deslize e pule por cima dele.'],
@@ -514,6 +515,11 @@ const COMOK={
  'c2.diggin':['Em Diggin’ It, já perto do fim, há uma planta que cospe bombas.','Dê uma barrigada em cima dela: a passagem abre.'],
  'c3.dinom':['Pegue antes a gema amarela, em Hang ’Em High.','Em Dino Might!, siga pelo caminho amarelo.','Depois da perseguição, deixe o segundo pterodáctilo te pegar.'],
  'c3.roadc':['Em Road Crash, repare nas placas à beira da estrada.','Bata na que tem um alienígena desenhado.']
+};
+// Fichas do Cortex: onde está cada uma
+const FICHAS={
+ 'c1.sunset':[['Salinha do lagarto','No terceiro andar, no alto das ruínas, onde o pôr do sol aparece ao fundo. Derrote o lagarto da salinha e quebre as caixas que surgem.'],['Em cima dos blocos que empurram','Logo depois da primeira, no vão entre duas paredes que se mexem. Suba pelas caixas até o topo do segundo bloco. Tem uma vida junto.'],['Salinha do fundo, perto do portal','Quase no portal do Cortex, vá à esquerda pelo corredor da vida extra e entre na salinha do fundo.']],
+ 'c1.jaws':[['Caixa de baixo da pilha','Depois das plataformas pequenas, das armadilhas de espinhos e do fogo, há uma pilha com TNT em cima. Quebre a caixa de baixo.'],['Caixa “?” no canto','Depois das lanças, numa plataforma pequena de pedra com uma cobra à direita. A caixa está no canto ali perto.'],['Caminho invisível','Na plataforma com o abismo à esquerda, não siga reto: ande para a esquerda, onde há uma fruta flutuando, e o chão aparece. A ficha está numa caixa perto do portal.']]
 };
 const NOMEJ={c1:'Crash 1',c2:'Crash 2',c3:'Crash 3',c4:'Crash 4'};
 // Tutorial dos colecionáveis: [ícone, nome, jogos, texto, detalhes]
@@ -523,7 +529,7 @@ const COLEC=[
  ['#3ecf6a','Gema colorida','1234','É uma chave. Cada cor abre uma plataforma da mesma cor em outras fases do mesmo jogo.',['Crash 1: quebrar todas as caixas da fase certa sem morrer.','Crash 2: cada uma tem um segredo próprio.','Crash 3: quase todas ficam na rota da caveira.','Crash 4: são só quatro, cada uma com um enigma.','A gema de um jogo não vale no outro.']],
  ['caveira','Rota da caveira','23','Uma plataforma com caveira que só aparece se você chegar nela sem ter morrido na fase.',['Morreu antes? Recomece a fase.','Depois que você sobe nela, pode morrer sem perder a rota.']],
  ['cristal','Cristal','23','O item roxo que fica no caminho. É obrigatório para abrir o chefe, então você pega jogando normalmente.',['Por isso o app não pede para marcar: passou a fase, pegou.']],
- ['chave','Chave e fichas','1','As fichas com rosto levam a fases bônus. Três do Cortex levam ao bônus que dá uma chave.',['São duas chaves: Sunset Vista abre Whole Hog e Jaws of Darkness abre Fumbling in the Dark.']],
+ ['chave','Chave e fichas','1','As fichas têm um rosto. Junte 3 do mesmo rosto e o portal dele leva a um bônus. Só o do Cortex dá chave.',['Fichas de rostos diferentes não se somam: 2 do Cortex e 1 da Tawna não abrem nada.','São duas chaves: Sunset Vista abre Whole Hog e Jaws of Darkness abre Fumbling in the Dark.']],
  ['porta','Passagem secreta','23','Saídas escondidas que levam à sala secreta, com fases novas e entradas diferentes de fases antigas.',['No Crash 2, Air Crash e Road to Ruin só fecham as caixas por essas entradas.','No Crash 3, a sala secreta abre conforme você junta relíquias.']],
  ['relogio','Relíquia de tempo','1234','Volte numa fase que já passou, pegue o relógio do começo e chegue ao fim rápido, sem morrer.',['Caixas com 1, 2 ou 3 congelam o relógio por esses segundos.','Safira, ouro e platina: quanto mais rápido, melhor a cor.','Faça separado das caixas. São duas visitas diferentes.']],
  ['invertida','N. Verted','4','A mesma fase espelhada e com visual diferente, com outras seis gemas.',['As gemas normais e invertidas de cada fase: três de fruta, uma de caixas, uma de até 3 mortes e uma escondida.']],
@@ -754,7 +760,7 @@ function trilhaMapa(j,a,prox){const P=132,X=[62,298],Y0=96,n=a.f.length,H=Y0+(n-
   const cs=expande(j,f.need).filter(t=>CORES[t]),todas=f.need.includes('todas')?Object.keys(COR[j.id]):f.need.filter(t=>CORES[t]);
   if(todas.length){const d=e?-1:1,on=!falta(f,f.need).length,x0=x+d*30;for(let q=0;q<4;q++){const c=CORES[todas[q%todas.length]][1];s+=`<rect x="${x0+d*q*12-(e?9:0)}" y="${y+18}" width="9" height="16" rx="2" fill="${on?c:'none'}" stroke="${c}" stroke-width="2" ${on?'':'stroke-dasharray="3 3"'}/>`}
    s+=`<g transform="translate(${x0+d*62-12} ${y+14})" opacity="${on?1:.55}"><path d="M0 0h24v24H0z" fill="#a8612b"/><path d="M0 8h24M0 16h24" stroke="#6b3817" stroke-width="2"/><path d="M0 0h24v24H0z" fill="none" stroke="#e0a060" stroke-width="3"/></g>`}
-  const z=status(f);b+=`<button class="no ${e?'dir':''}" data-f="${f.id}" style="top:${y}px;${e?'right':'left'}:${(e?360-x:x)/3.6}%"><span class="num ${z==='feita'?'full':st(f).p?'ok':''} ${f.chefe?'boss':''}">${z==='fechada'?ico('cadeado'):f.chefe?ico('estrela'):f.n}</span><span class="rot"><b>${f.nome}</b>${selo(z)}</span>${f===prox?`<span class="aqui">${tuca('feliz',50)}</span>`:''}</button>`});
+  const z=status(f);b+=`<button class="no ${e?'dir':''}" data-f="${f.id}" style="top:${y}px;${e?'right':'left'}:${(e?360-x:x)/3.6}%"><span class="num ${z==='feita'?'full':st(f).p?'ok':''} ${f.chefe?'boss':''}">${z==='fechada'?ico('cadeado'):f.chefe?ico('estrela'):f.n}</span><span class="rot"><b>${f.nome}</b>${selo(z)}${z==='fechada'?`<small>${falta(f,f.open).map(t=>nomeReq(j,t)).join('; ')}</small>`:''}</span>${f===prox?`<span class="aqui">${tuca('feliz',50)}</span>`:''}</button>`});
  return `<div class="mapa" style="height:${H}px;background:${ch[0]}"><svg viewBox="0 0 360 ${H}" preserveAspectRatio="none" aria-hidden="true">${s}</svg>${b}</div>`}
 
 // ---------- ficha da fase ----------
@@ -764,6 +770,7 @@ function ficha(){const f=aberta,s=st(f),k=status(f),T=TIPOS[f.tipo],m=metas(f),d
  let h=`<div class="topo"><div><div class="nota">${f.jogo.nome} · ${f.area.nome}</div><h2 id="dt">${f.nome}</h2>${selo(k)}</div><button class="fechar" data-ac="fecha" aria-label="Fechar">×</button></div>${trava?'<p>Esta fase é secreta e ainda está trancada.</p>'+falta(f,f.open).map(t=>blocoReq(f,t,1)).join(''):`<p>${conselho(f,k)}</p>`}`;
  h+=`<button class="linha" data-p aria-pressed="${!!s.p}" ${trava?'disabled':''}><span class="chk"></span><span class="t">${f.chefe?'Venci':'Passei a fase'}</span></button>`;
  if(!f.chefe&&!f.semcx){const n=expande(f.jogo,falta(f,f.need)),lk=n.length&&s.b!==2;h+=`<h3>Caixas${f.cx?`: ${f.cx} no total`:''}</h3><p class="pode ${n.length?'nao':''}">${n.length?'Ainda não dá para pegar todas.':f.need.length?'Dá para pegar todas: você já tem o que precisava.':'Dá para pegar todas. Não depende de gema nenhuma.'}</p>${f.col?`<div class="nota">Aqui só vale numa vida só: é assim que sai a gema ${CORES[f.col][0].toLowerCase()}.</div>`:''}<div class="seg"><button data-b="1" aria-pressed="${s.b===1}">Faltou caixa</button><button data-b="2" aria-pressed="${s.b===2}" ${lk||trava?'disabled':''}>${lk?ico('cadeado','currentColor',18)+' ':''}${f.col?'Todas + gema '+CORES[f.col][0].toLowerCase():'Peguei todas'}</button></div>${n.map((t,i)=>blocoReq(f,t,n.length===1)).join('')}`}
+ const FI=FICHAS[f.id],ks=st(f).k||[];if(FI&&!feita(f,'k')){const q=FI.filter((x,i)=>ks[i]).length;h+=`<h3>Fichas do Cortex: ${q} de 3</h3><p class="nota">${q===3?'Você tem as três. Agora entre no portal do Cortex e pegue a chave no fim do bônus.':'As 3 abrem o portal do bônus que dá a chave. As da Tawna não contam.'}</p>`+FI.map((x,i)=>`<button class="linha" data-ficha="${i}" aria-pressed="${!!ks[i]}"><span class="t">${i+1}. ${x[0]}<small>${x[1]}</small></span><span class="chk"></span></button>`).join('')}
  if(f.ex.length)h+=`<h3>O que mais tem aqui</h3>`+f.ex.map(e=>{const n=falta(f,e.need||[]);return `<button class="linha" data-g="${e.id}" aria-pressed="${feita(f,e.id)}" ${(n.length||trava)&&!feita(f,e.id)?'disabled':''}>${n.length&&!feita(f,e.id)?ico('cadeado','#a8330c'):icMeta(e,1)}<span class="t">${e.l}${n.length?`<small>Pede ${n.map(t=>nomeReq(f.jogo,t)).join('; ')}</small>`:''}</span><span class="chk"></span></button>${(e.col||e.id==='k')&&!feita(f,e.id)?`<details class="passos"><summary>Como pegar, passo a passo</summary><ol>${(e.col?COMO[f.jogo.id][e.col]:COMOK[f.id]).map(x=>`<li>${x}</li>`).join('')}</ol></details>`:''}`}).join('');
  if(f.col&&s.b!==2)h+=`<details class="passos"><summary>Como pegar a gema ${CORES[f.col][0].toLowerCase()}, passo a passo</summary><ol>${COMO[f.jogo.id][f.col].map(x=>`<li>${x}</li>`).join('')}</ol></details>`;
  if(temRel(f))h+=`<h3>Relíquia de tempo</h3><div class="seg">${['Safira','Ouro','Platina'].map((x,i)=>`<button data-r="${i+1}" aria-pressed="${s.r===i+1}" ${trava?'disabled':''}>${x}${f.t?`<small>${f.t[i]}</small>`:''}</button>`).join('')}</div>${f.t?'':'<p class="nota">O tempo de cada uma aparece no menu da fase, dentro do jogo.</p>'}`;
@@ -801,6 +808,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.zerei){const j=JOGOS.find(x=>x.id===d.zerei);if(confirm(`Marcar todas as fases da história do ${j.nome} como passadas?`))mudar(()=>j.fases.forEach(f=>{if(!f.sec&&!f.extra)pega(f).p=1}))}
  else if('p'in d)mudar(()=>{const s=pega(aberta);s.p=s.p?0:1});
  else if(d.b)mudar(()=>{const s=pega(aberta);s.b=s.b===+d.b?0:+d.b;if(s.b)s.p=1});
+ else if(d.ficha)mudar(()=>{const s=pega(aberta);s.k=[0,1,2].map(i=>(s.k||[])[i]?1:0);s.k[+d.ficha]^=1});
  else if(d.g)mudar(()=>{const s=pega(aberta);s.g=s.g||{};s.g[d.g]=s.g[d.g]?0:1});
  else if(d.r)mudar(()=>{const s=pega(aberta);s.r=s.r===+d.r?0:+d.r;if(s.r)s.p=1});
  else if(d.ac==='fecha')fechar();
@@ -810,11 +818,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.ac==='imp')$('#arq').click();
  else if(d.ac==='zera'&&confirm('Apagar todo o progresso? Não dá para desfazer.'))mudar(()=>{D.s={};D.fitas=0})});
 document.addEventListener('input',e=>{if(e.target.id==='bq')$('#pl').innerHTML=listaPers(e.target.value);if(e.target.id==='nt'){pega(aberta).n=e.target.value;salvar()}});
-document.addEventListener('change',async e=>{if(e.target.id!=='arq'||!e.target.files[0])return;try{const x=JSON.parse(await e.target.files[0].text());if(!x||typeof x.s!=='object'||!x.s)throw 0;const s={};for(const id in x.s)if(FASES[id]&&x.s[id]){const o=x.s[id];s[id]={p:o.p?1:0,q:o.q?1:0,b:[1,2].includes(o.b)?o.b:0,r:[1,2,3].includes(o.r)?o.r:0,n:String(o.n||''),g:Object.fromEntries(Object.entries(o.g||{}).map(([k,v])=>[k,v?1:0]))}}D.s=s;D.fitas=Math.max(0,Math.min(21,+x.fitas||0));salvar();render();aviso('Progresso restaurado.')}catch(_){aviso('Esse arquivo não é uma cópia do app.')}});
+document.addEventListener('change',async e=>{if(e.target.id!=='arq'||!e.target.files[0])return;try{const x=JSON.parse(await e.target.files[0].text());if(!x||typeof x.s!=='object'||!x.s)throw 0;const s={};for(const id in x.s)if(FASES[id]&&x.s[id]){const o=x.s[id];s[id]={p:o.p?1:0,q:o.q?1:0,b:[1,2].includes(o.b)?o.b:0,r:[1,2,3].includes(o.r)?o.r:0,n:String(o.n||''),k:[0,1,2].map(i=>(o.k||[])[i]?1:0),g:Object.fromEntries(Object.entries(o.g||{}).map(([k,v])=>[k,v?1:0]))}}D.s=s;D.fitas=Math.max(0,Math.min(21,+x.fitas||0));salvar();render();aviso('Progresso restaurado.')}catch(_){aviso('Esse arquivo não é uma cópia do app.')}});
 $('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')fechar()});
 $('#dlg').addEventListener('close',()=>{document.body.append($('#toast'));document.querySelectorAll('.momento,.fx').forEach(x=>x.remove());aberta=null;if(history.state&&history.state.f)history.back()});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalar=e;if(D.ui.tela==='prog')render()});
 render();
-if('serviceWorker'in navigator&&/^http/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator&&/^http/.test(location.protocol)){
+ const tinha=!!navigator.serviceWorker.controller;let nova=false;const troca=()=>{if(nova&&!$('#dlg').open&&!document.querySelector('.momento'))location.reload()};
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!tinha||nova)return;nova=true;aviso('Versão nova chegando...');setTimeout(troca,1500)});
+ $('#dlg').addEventListener('close',()=>setTimeout(troca,300));
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{})}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 </script></body></html>
